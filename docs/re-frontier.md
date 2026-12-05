@@ -319,3 +319,28 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
   - two black 512 x 32 TILEs (0x60) at rows 0 and 208.
 - where: psx-c12 `game/render/visor_frame.*`; psxport `record_rasterizer` (a 15-bit read of a displayed buffer)
 - notes: Visor-off (entry 1, 0x8008FAD4) draws a 0xA0A0A0 effect, not read yet.
+
+## Front end and cinemas (main executable, image `c12`)
+
+### frontend.cinema-skip — Start takes an in-game cinema's own skip
+
+- status: crossed 2026-12-05
+- deps: runtime.gameplay
+- evidence: `Pad_Scan` (0x80043DEC) walks the sixteen 0x20-byte button records of `g_ButtonRecords` (0x800CCD3C up
+  to 0x800CCF1C): +0 the button's mask, +6 flags (bit 0 pressed this scan, bit 1 down, bit 2 released), +8 a u32
+  consumption state an action reader sets, cleared by the scan once the button is up. `g_ControlTablePtr`
+  (gp+0x154, 0x800EFD64) points at `g_ControlTable` (0x800CCF3C), one record pointer per action: +0x20 Pause
+  (Start, 0x800CCEFC), +0x24 the screen 0x80047C5C opens (Select, 0x800CCF1C), +0x28 the cinema skip (X, 0x800CCDDC).
+- evidence: `Cinema_Update` (0x80045918, once a gameplay frame from `Game_FrameLoop`) runs `g_ActiveCinema`
+  (gp+0xA70). Its skip: when the skip action's state is 0 or 0x19 and its button is down, it sets the state to 0x19,
+  and if the cinema has run more than 29 frames (+0x60) without flag 0x400000 at +0x54, it plays the confirm sound
+  0x800D2DC0, calls 0x80058528(1) when +0x3B0 is 0 and gp+0xB60 bit 5 is set, and sets +0x54 |= 0x880000; the
+  cinema then ends on its own path on the following frames. Measured on the first briefing: X at field 1372 of
+  `replays/first-mission/` leaves +0x54 0x2007801 -> 0x2887801 -> 0x2A887801 at frame 303.
+- evidence: `Pause_Check` (0x800386BC, after `Game_Draw`) returns 0 while `g_MissionFlags` (0x800F151C) has 0x100,
+  which it has through the briefing (read 0x100 at field 1250), so Start opens nothing in a cinema; its arms take
+  Select into `0x80047C5C` and Start into `Pause_Open` (0x80050760) when `Game_FreePlay` (0x8003884C:
+  flags & 0x1DE clear and game mode 0x800F1B4C not 1) allows.
+- where: psx-c12 `game/cinema/cinema_skip.*` (after `Pad_Scan`, not around `Cinema_Update`: a cinema callback can wait on VSync inside it)
+- notes: the cinema's script callbacks run inside `Cinema_Update` and may read the skip action too; under the port's
+  Start binding they see Start.
