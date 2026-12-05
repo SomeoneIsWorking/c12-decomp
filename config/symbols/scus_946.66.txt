@@ -120,3 +120,16 @@ g_DrawTableLength = 0x1F800066;
 g_DrawTable = 0x1F800068;
 g_PacketCursor = 0x1F80006C;
 g_PacketEnd = 0x1F800070;
+
+// Input and cinemas (docs/re-frontier.md frontend.cinema-skip)
+Pad_Scan = 0x80043DEC; // type:func
+Pause_Check = 0x800386BC; // type:func
+Game_FreePlay = 0x8003884C; // type:func
+Pause_Open = 0x80050760; // type:func
+Cinema_Update = 0x80045918; // type:func
+g_ButtonRecords = 0x800CCD3C;
+g_ControlTable = 0x800CCF3C;
+g_ControlTablePtr = 0x800EFD64;
+g_HeldButtons = 0x800F0660;
+g_ActiveCinema = 0x800F0680;
+g_MissionFlags = 0x800F151C;
