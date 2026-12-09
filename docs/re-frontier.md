@@ -344,3 +344,22 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
 - where: psx-c12 `game/cinema/cinema_skip.*` (after `Pad_Scan`, not around `Cinema_Update`: a cinema callback can wait on VSync inside it)
 - notes: the cinema's script callbacks run inside `Cinema_Update` and may read the skip action too; under the port's
   Start binding they see Start.
+
+### camera.manual-input — the follow camera's own manual orbit
+
+- status: read 2026-12-09; driven by psx-c12 `game/camera/stick_camera.*`
+- deps: camera.projection
+- evidence: `Camera_Update` (0x80018374) calls `Camera_ManualInput` (0x80015BB0) once a tick unless the controller's
+  attribute bit 0x20 is set (scripted shots). The camera is an orbit: look-at point +0xE4, distance +0x38 (eased toward
+  the base distance +0x6C), pitch +0x20 and yaw +0x22 in 4096ths of a turn, position placed from them by
+  `Camera_Place` (0x8001A55C). Per-tick targets are -1 words: auto at +0x28/+0x2A, manual at +0x2C (pitch) and +0x2E
+  (yaw); `Camera_FollowAngles` (0x80018124) takes the manual pair first, with no rate limit, so the angle snaps to it,
+  and clears the target. The manual target sets flags +0x18 |= 0x800 (pitch) and 0x1000 (yaw).
+- evidence: `Camera_ManualInput` reads either the digital camera buttons (when the control config word at
+  `*(*(gp+0x154)+0x18)+6` has bit 1) or the pad's analog right stick `g_PadRightStick` (0x800F1B78: +4 curve-mapped
+  magnitude, +8 x and +0xA y, each -128..127; `Pad_Scan` fills it from SIO bytes 2 and 3 only when the pad is in
+  analog mode, flag 0x40 of 0x800F1B56). The stick counts above magnitude 0x1E on `g_StickMagnitudeCurve`
+  (0x800CCF74, indexed by min(31, hypot >> 2)); yaw step = x * 15 >> 5 and pitch step = y * 5 >> 4, each scaled by
+  min(0x1000, (dist << 12) / base + 0x400) >> 12. Pitch target = ((pitch + 0x400) & 0xFFF + step) clamped 0x20..0x7E0,
+  less 0x400; yaw target = yaw - step. So retail has a free orbit; the port's pad is digital, so the stick path never ran.
+- where: psx-c12 `game/camera/stick_camera.*` (native `Camera_ManualInput`: host right stick through the same tail)
