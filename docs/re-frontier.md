@@ -363,3 +363,15 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
   min(0x1000, (dist << 12) / base + 0x400) >> 12. Pitch target = ((pitch + 0x400) & 0xFFF + step) clamped 0x20..0x7E0,
   less 0x400; yaw target = yaw - step. So retail has a free orbit; the port's pad is digital, so the stick path never ran.
 - where: psx-c12 `game/camera/stick_camera.*` (native `Camera_ManualInput`: host right stick through the same tail)
+
+### save.prompt-and-card — the chapter save prompt, terminals and the card screen
+
+- status: read 2026-12-09; driven by psx-c12 `game/save/stage_autosave.*`
+- deps: runtime.gameplay
+- evidence: `docs/saving.md`. Six level records name a save point (+0x3A); `Mission_Load` runs `Mission_SavePrompt`
+  for them when no load restores the mission. `Save_BuildImage` (0x8005B134) builds the 0x1980-byte card file (header,
+  `g_SaveState`); `Card_SyncResult` (0x8005AEA4) sees each finished card call, 4 the write. A card load leaves the front
+  end with scene state 7 and leave request 6 (`SaveScreen_Close`), and `Scene_RestoreSave` restores before
+  `Mission_Load`. Measured: a retail prompt save (Cross, slot 1, block 1, Up to Yes on "[quote removed]", which
+  opens on No, Cross) writes `BASCUS-946660000`, whose bytes equal the write buffer at the sync result.
+- where: psx-c12 `game/save/stage_autosave.*` (the prompt as an autosave, the sync result, the menu's CONTINUE)
