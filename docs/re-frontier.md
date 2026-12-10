@@ -170,7 +170,7 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
 - notes: two earlier attributions are withdrawn. `PSXPORT_WWATCH` prints `Core::pc`, which for
   translated code is the BLOCK START, so its `pc=800B47E8` line never identified a storing
   instruction — a store watchpoint's PC is not an instruction-level attribution. And the
-  "[quote removed]" scan was run against the game's `gp` only; libcd's own code
+  "no store to `0x800F1B40..0x800F1B50`" scan was run against the game's `gp` only; libcd's own code
   uses `gp = 0x800F0000` (its `-0x1148(gp)` resolves to `0x800EEEB8`), so a single-gp register scan
   misses that half of the image. One Ghidra reference count is analyzer scope, not execution.
 
@@ -219,7 +219,32 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
   override differential reports match with no mismatch and the 4:3 picture is unchanged, at 16:9 the
   reject extends by `widenedWindowMargin` columns per side and the margin voids are filled.
 - where: `game/render/world_mesh_pass.{h,cpp}`, `game/facts/title_facts.h`
-- gap: object/actor culling is not widened, so an object wholly in a margin may still be missing.
+- gap: none for the margins; object, actor and effect culling is widened in world.bounds-screen-test.
+
+### world.bounds-screen-test — Object, actor and effect culling by bounding volume
+
+- status: verified 2026-12-10
+- deps: camera.projection
+- evidence: `g_BoundsTypes` (`0x801030F0`) holds one vtable per bounding type (read at run time: type 0
+  `0x800EE050`, type 1 `0x800EE05C`, type 2 `0x800EDF9C` with no test); slot +4 is the screen test. Ten functions
+  read the table (`--refs 0x801030F0`): `Model_Draw` (`0x800A39C8`) tests a model's bounds before drawing it and
+  `Model_DrawParts` (`0x800B9468`) each part's when the model straddles an edge, and `FUN_80026540`, `FUN_800267C8`,
+  `FUN_8002D7A0`, `FUN_80041980`, `FUN_80086EEC`, `FUN_800B9FF4` and `FUN_800BB37C` call the same slot, so every
+  object, actor and effect visibility test is one of two functions. `Bounds_BoxScreenTest` (`0x800A9E78`, hand
+  assembly, no Ghidra body) projects the box's eight corners with RTPT/RTPS and returns 2 when all land in
+  `[0, camera+0x14) x [0, camera+0x16)` of the drawing camera (scratchpad `0x1F800060`), 0 when none do and 1 when
+  they split; it reads no GTE flag. `Bounds_SphereScreenTest` (`0x800AA130`) projects the centre (+0x10/+0x14) with
+  RTPS, returns 0 for SZ3 <= 0 or SX2/SY2 saturation (FLAG `0x6000`), takes `SquareRoot0` of the radius word (+0xC),
+  scales it by H (camera+0xC4) / SZ3 unless FLAG bit 17 is set and by camera+0x84 / +0x8C for x and y, then returns
+  2 when the circle is inside the screen, 0 when it is wholly past an edge and 1 otherwise; it exits with v1 = SZ3,
+  SY, SX or the last comparison by path. Camera+0x14/+0x16 are 0x200/0xF0 in gameplay, so both are 4:3 culls: an
+  object wholly in a 16:9 margin was dropped (a security camera at the right margin of mission 8).
+  The model primitive handler (`0x800B9AD4`) has no screen compares; effect code (`FUN_8005DD80`,
+  `FUN_80086EEC`) tests only GTE FLAG bit 31, whose saturation edges are at +-1024.
+- where: psx-c12 `game/render/bounds_screen_test.{h,cpp}`: the sphere test native with both edges moved out by the
+  canvas margin, the box test the guest body with OFX moved right by the margin and camera+0x14 grown by both
+  (exact, since it reads no flag). The 4:3 override differential matches on every call (58,518 sphere, 107 box,
+  7 incomparable for interrupts) over missions 5 and 8.
 
 ### world.cell-collector — Visible cell footprint (`Capture`)
 
@@ -378,6 +403,6 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
   for them when no load restores the mission. `Save_BuildImage` (0x8005B134) builds the 0x1980-byte card file (header,
   `g_SaveState`); `Card_SyncResult` (0x8005AEA4) sees each finished card call, 4 the write. A card load leaves the front
   end with scene state 7 and leave request 6 (`SaveScreen_Close`), and `Scene_RestoreSave` restores before
-  `Mission_Load`. Measured: a retail prompt save (Cross, slot 1, block 1, Up to Yes on "[quote removed]", which
+  `Mission_Load`. Measured: a retail prompt save (Cross, slot 1, block 1, Up to Yes on "Confirm Save Game?", which
   opens on No, Cross) writes `BASCUS-946660000`, whose bytes equal the write buffer at the sync result.
 - where: psx-c12 `game/save/stage_autosave.*` (the prompt as an autosave, the sync result, the menu's CONTINUE)
