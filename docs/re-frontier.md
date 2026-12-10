@@ -219,8 +219,7 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
   override differential reports match with no mismatch and the 4:3 picture is unchanged, at 16:9 the
   reject extends by `widenedWindowMargin` columns per side and the margin voids are filled.
 - where: `game/render/world_mesh_pass.{h,cpp}`, `game/facts/title_facts.h`
-- gap: `FUN_800684C0` (below) and object/actor culling were not widened, so voids beyond the terrain margin
-  may remain.
+- gap: object/actor culling is not widened, so an object wholly in a margin may still be missing.
 
 ### world.cell-collector — Visible cell footprint (`Capture`)
 
@@ -235,6 +234,13 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
   (count, skips-tail, top y, polygon list) in the 150-entry buffer ending at `0x800F9AA4`, a list pointer
   and the visible flag. It returns the count, stored at `0x800F9274`. `FUN_80066234` and its tables at
   `0x800F9D00` are an older collector nothing calls.
+  The box test projects each cell corner through the camera rotation scaled by the diagonal at `0x801030B0`
+  (x 0x1999, y 0x1111, z 0x1000 in 4.12) with OFX 256, OFY 128, and drops a box whose corners all leave the
+  same edge of a 512x256 window. 0x1999 is 256/0xA0: the x scale maps the frustum's 0xA0 half width onto
+  the window's 256-column half, so this is a second 4:3 cull. At 16:9 the frustum alone widened the
+  footprint while this test still dropped every cell wholly in a margin, a black wedge of missing street
+  at the left edge of the first mission (psx-c12 issue 0015). The native collector scales x by
+  0xA0 / widened half width (0x1999 exactly at 4:3).
   Native owner `c12::collectVisibleCells` reproduces it: the override differential over the whole first-mission
   replay at every call reports no mismatch (4:3, increase 0).
 - survey of the readers and writers (`decomp_pipeline.py --refs`): cell buffer `0x800F9398`: written by
