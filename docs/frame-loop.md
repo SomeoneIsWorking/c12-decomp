@@ -10,8 +10,16 @@ ordering table, word for word, as the real frame).
    list at gp+0xC90 links its DR_ENV packets (camera + 0x30 + parity * 0x1C) before the last slot of its ordering table,
    sends the table with `DrawOTag`, clears the next one and makes it the camera's build table (camera + 0x7C).
 2. About fifty logic calls; `FUN_8006572C` collects the visible cells.
+   In play, a pending track word (0x800F1B90) starts `Stream_PlayTrack` (0x8005830C), which first runs
+   `StreamQueue_Drain` (0x800582CC) when more than 0x14 stream commands are queued (gp+0xB48): `VSync(0)` and
+   `StreamQueue_Pump` (0x800573E4) until the queue is empty. So the iteration can wait inside its own body, and a host
+   loop calling the iteration's pieces could not resume it; the frame driver resumes the guest to its waits instead.
 3. `Game_Draw(g_GameMode)` (0x80038440); the mode 0x800F1B4C is 0 in play and 1 in the pause view. Then the menu checks
    (`FUN_800386BC`), which draw nothing.
+
+No resident code spins on the VBlank counter gp+0xCB4 (0x800F08C4): the loop's skip test is its only cadence reader;
+the other reads (0x8003B3B0..0x8003B4E8 and 0x8009A7C0 as a table phase, 0x800596C0, 0x8005B8B8) take one value and
+never loop on it.
 
 ## `Game_Draw` (0x80038440)
 
