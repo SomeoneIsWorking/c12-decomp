@@ -64,7 +64,18 @@ target each tick. `Camera_FindActive` (0x80016F98) finds the controller of a rig
 
 `Camera_SetAttributes` (0x800167D4) either eases to the new attributes (control bits 0x180000 at +0x18, 30 ticks
 through 0x800191A8) or calls `Camera_Snap` (0x80016BB4), which through 0x80016C24 writes the target straight into the
-rig and requests an orientation snap (+0x18 bit 0x8000). The player camera snaps when a level starts
-(0x8001A87C). The dropship sequence's driver (0x800472B4) snaps its controller every tick it finds bit 0x100000 set
-in its record (gp+0xA70, +0x54), to the record's position (+0x66/+0x6A/+0x6E), so a shot change inside that
-sequence goes through the same snap as its motion. Which code sets that record's shot is not yet read.
+rig and requests an orientation snap (+0x18 bit 0x8000). The player camera re-places itself when a level starts:
+`Camera_Update` runs `Camera_PlaceAround` (0x8001A87C) while its controller's +0x18 bit 0x4000 asks for a placement;
+it searches angles around the followed object and snaps there.
+
+## Camera cuts
+
+The camera jumps the game declares all go through `Camera_SnapTo` (0x80016C24, `Camera_Snap`'s write): from
+`Camera_SetAttributes` on a zone change it does not ease, from `Camera_PlaceAround`, and from the cinema driver.
+`Cinema_ApplyCamera` (0x800472B4, run by `Cinema_Start` 0x80044F90 and every `Cinema_Update` tick) copies the active
+cinema's keyed camera channels (record gp+0xA70: position channel +0x64, look-at channel +0x94, 0x30 bytes each, s16.16)
+into its controller and snaps it when record +0x54 bit 0x100000 is set, then clears the bit. `Cinema_Start` sets the
+bit, and so does script event 2 (`Cinema_Update`'s event switch at 0x80045D6C: a channel's position set outright),
+which the dropship briefing's script issues every tick. So a cinema snap is the script's keyed motion and its shot
+changes alike: in the first mission's briefing (logic ticks 1070-1371 of psx-c12 `replays/first-mission/`) the
+keyed camera moves at most 0x6F units a tick, and the shot changes at 1070 and 1250 jump 0x1618 and more.
