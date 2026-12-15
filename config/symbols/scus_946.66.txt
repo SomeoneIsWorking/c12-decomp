@@ -140,6 +140,17 @@ g_ControlTablePtr = 0x800EFD64;
 g_HeldButtons = 0x800F0660;
 g_ActiveCinema = 0x800F0680;
 g_PadRightStick = 0x800F1B78;
+g_PadLeftStick = 0x800F1B60;
+g_PadMode = 0x800F1B56;
+g_PadStates = 0x80102EEC;
+g_PadBuffers = 0x8010306C;
+Pad_Init = 0x800A1170; // type:func
+Pad_Read = 0x800A122C; // type:func
+Pad_Decode = 0x800A1370; // type:func
+Pad_StickUpdate = 0x80044890; // type:func
+Camera_Mode = 0x80019040; // type:func
+Camera_ModeBehindTarget = 0x80015E4C; // type:func
+g_CameraModes = 0x800C80BC;
 g_StickMagnitudeCurve = 0x800CCF74;
 g_MissionFlags = 0x800F151C;
 

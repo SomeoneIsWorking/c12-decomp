@@ -378,22 +378,41 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
 
 ### camera.manual-input — the follow camera's own manual orbit
 
-- status: read 2026-12-09; driven by psx-c12 `game/camera/stick_camera.*`
+- status: read 2026-12-09, pad mode and modes 2026-12-15; driven by psx-c12 `game/camera/stick_camera.*`
 - deps: camera.projection
 - evidence: `Camera_Update` (0x80018374) calls `Camera_ManualInput` (0x80015BB0) once a tick unless the controller's
-  attribute bit 0x20 is set (scripted shots). The camera is an orbit: look-at point +0xE4, distance +0x38 (eased toward
-  the base distance +0x6C), pitch +0x20 and yaw +0x22 in 4096ths of a turn, position placed from them by
-  `Camera_Place` (0x8001A55C). Per-tick targets are -1 words: auto at +0x28/+0x2A, manual at +0x2C (pitch) and +0x2E
-  (yaw); `Camera_FollowAngles` (0x80018124) takes the manual pair first, with no rate limit, so the angle snaps to it,
-  and clears the target. The manual target sets flags +0x18 |= 0x800 (pitch) and 0x1000 (yaw).
+  attribute word +0x64 has 0x20 (scripted shots) or 0x4000, or flags +0x18 has 0x40. The camera is an orbit: look-at
+  point +0xE4, distance +0x38 (eased toward the base distance +0x6C), pitch +0x20 and yaw +0x22 in 4096ths of a turn,
+  position placed from them by `Camera_Place` (0x8001A55C). Per-tick targets are -1 words: auto at +0x28/+0x2A, manual
+  at +0x2C (pitch) and +0x2E (yaw); `Camera_FollowAngles` (0x80018124) takes the manual pair first, with no rate limit,
+  so the angle snaps to it, and clears the target. The manual target sets flags +0x18 |= 0x800 (pitch) and 0x1000 (yaw).
 - evidence: `Camera_ManualInput` reads either the digital camera buttons (when the control config word at
-  `*(*(gp+0x154)+0x18)+6` has bit 1) or the pad's analog right stick `g_PadRightStick` (0x800F1B78: +4 curve-mapped
-  magnitude, +8 x and +0xA y, each -128..127; `Pad_Scan` fills it from SIO bytes 2 and 3 only when the pad is in
-  analog mode, flag 0x40 of 0x800F1B56). The stick counts above magnitude 0x1E on `g_StickMagnitudeCurve`
-  (0x800CCF74, indexed by min(31, hypot >> 2)); yaw step = x * 15 >> 5 and pitch step = y * 5 >> 4, each scaled by
-  min(0x1000, (dist << 12) / base + 0x400) >> 12. Pitch target = ((pitch + 0x400) & 0xFFF + step) clamped 0x20..0x7E0,
-  less 0x400; yaw target = yaw - step. So retail has a free orbit; the port's pad is digital, so the stick path never ran.
-- where: psx-c12 `game/camera/stick_camera.*` (native `Camera_ManualInput`: host right stick through the same tail)
+  `*(*(gp+0x154)+0x18)+6` has bit 1) or `g_PadRightStick` (0x800F1B78: +4 curve-mapped magnitude, +8 x and +0xA y,
+  each -128..127, +y down) while `g_PadMode` (0x800F1B56) has 0x40. The stick counts above magnitude 0x1E on
+  `g_StickMagnitudeCurve` (0x800CCF74, indexed by min(31, hypot >> 2)); yaw step = x * 15 >> 5 and pitch step =
+  y * 5 >> 4, each scaled by min(0x1000, (dist << 12) / base + 0x400) >> 12. Pitch target = ((pitch + 0x400) & 0xFFF +
+  step) clamped 0x20..0x7E0, less 0x400; yaw target = yaw - step. A larger pitch puts the camera lower (measured
+  2026-12-15: with y negated, holding the stick up took pitch -173 to +38 and the camera's y from 3731 to 4256, below the
+  look-at's 4163), so retail's sense is a flight stick's: stick down looks up.
+- evidence (pad): `Pad_Init` (0x800A1170) gives the driver `g_PadBuffers` (0x8010306C and 0x8010308E, 0x22 bytes a
+  port: status, ID, then the reply's data bytes); its own SIO driver fills them, and the decoder takes whatever ID
+  the controller answers, so the pad reads as analog whenever the controller is in analog mode. `Pad_Read` (0x800A122C) runs `Pad_Decode`
+  (0x800A1370) into `g_PadStates` (0x80102EEC, 0x30 a pad): ID type 7 (0x73) sets 0x40 and copies the stick bytes to
+  +0x20 (left x), +0x21 (left y), +0x22 (right x), +0x23 (right y). `Pad_Scan` sets `g_PadMode` 0x40 from it and runs
+  `Pad_StickUpdate` (0x80044890) on each stick: `g_PadLeftStick` (0x800F1B60; +4 magnitude, +6 angle) moves Vaughan by
+  magnitude and direction (read by 0x80015EE0, 0x800364A8, 0x80053F34, 0x800540E0; measured: half deflection walks,
+  full runs) and past magnitude 0x50 also presses the matching direction button for menus.
+- evidence (buttons): the default mask table (0x800E8394) maps the reply's buttons to decoded bits 0..15, L3 to 0x4000
+  and R3 to 0x8000. Their button records (0x800CCEBC, 0x800CCEDC) exist but nothing reads them: no code or data
+  reference, no control-table slot, no cheat letter.
+- evidence (modes): `Camera_Mode` (0x80019040, run by `Camera_Update` when the manual targets are still -1 after
+  `Camera_ManualInput`) runs `g_CameraModes` (0x800C80BC) entry +0x3A (a one-shot request, cleared when taken) or else
+  +0x77 (the standing mode, 0 in the follow camera). Mode 1, `Camera_ModeBehindTarget` (0x80015E4C), sets the manual
+  yaw target to the target object's yaw (`*(+0x48) + 2`), so the next tick snaps the camera behind Vaughan.
+- notes: the follow camera runs `Camera_ManualInput` in missions 2, 4, 5 and 8 (measured 2026-12-15); the start of
+  mission 7 and most of mission 6 are shots it skips, so no stick moves them.
+- where: psx-c12 `game/camera/stick_camera.*` (the pad's analog mode with the setting, y negated around
+  `Camera_ManualInput`, R3 as the mode 1 request)
 
 ### save.prompt-and-card — the chapter save prompt, terminals and the card screen
 
