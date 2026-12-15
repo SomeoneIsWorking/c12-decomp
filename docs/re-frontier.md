@@ -310,7 +310,12 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
   `game/render/world_mesh_pass.cpp`
 - gap: past about 300 percent the first mission's street shows no more geometry (the level ends); depth is a
   16-bit z, so very large increases saturate; the guest packet pool is fixed, so dense scenes drop the farthest
-  cells first; object and actor culling is not scaled.
+  cells first; object and actor culling is not scaled. Its owner is `Model_Draw` (`0x800A39C8`): it links a model's
+  own table into the camera's ordering table at slot z >> scratchpad `0x1F800064` and returns without drawing when
+  that slot is not below the table length (scratchpad `0x1F800066`, camera +0x6C). In the first mission (tick 1900 of
+  psx-c12 `replays/first-mission/`) the table holds 1024 slots and the zone's visible far is 8192, so every model stops
+  at the retail far while the extended terrain goes on; a model drawn past it would also need its GTE depth cue
+  (retail fog) moved with the stretched fade tables.
 
 ## Presentation (main executable, image `c12`)
 
