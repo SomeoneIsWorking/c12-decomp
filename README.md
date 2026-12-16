@@ -18,6 +18,19 @@ disc/SCUS_946.66
 
 The config carries the file's SHA-1 and splat refuses a mismatch. The images are listed in `docs/overlays.md`.
 
+## Progress
+
+Counted by re-harness's `tools/decomp_progress.py` over the split: C is functions written in matched C, by count and by code bytes; named is functions the symbol map names; noted is functions a doc under `docs/` describes.
+
+<!-- progress -->
+| image | functions | C | C (bytes) | named | noted |
+|---|---:|---:|---:|---:|---:|
+| scus_946.66 | 1799 | 0.0 % | 0.0 % | 6.1 % | 9.7 % |
+| **all** | **1799** | **0.0 %** | **0.0 %** | **6.1 %** | **9.7 %** |
+
+As of 2026-12-16.
+<!-- /progress -->
+
 ## Split
 
 ```
