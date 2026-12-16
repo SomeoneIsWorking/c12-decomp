@@ -320,21 +320,40 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
   MAC3 >> scratchpad 0x64 when that is below 0x66; otherwise, and for a model with no table, it falls back to the
   camera table itself (0x1F800078 base, 0x80 base + camera +0x6C, 0x84 camera +0x70), and the primitive draws
   (`func_800A8EEC` and its siblings) reject a primitive whose OTZ slot lies below 0x7C or at or past 0x80. Effects and
-  sprites (`func_80074984`, `func_80086EEC`) skip anything deeper than camera +0x72 before shifting. So far models
-  vanish at 8192 while the grown terrain continues. Near rejects and the effects' slot biases (instance +0x44, -10 in
-  `func_800996A0`) are in slots, so they follow the shift as they do for any camera the game gives a longer range.
+  sprites (`func_80074984`, `func_80078158`, `Effect_Draw` `0x80086EEC`) skip anything deeper than camera +0x72, then
+  clamp their slot to 0x66 - 1. So far models vanish at 8192 while the grown terrain continues. Near rejects and the
+  effects' slot biases (instance +0x44, -10 in `func_800996A0`) are in slots.
+- range-sized effects (2026-12-16): `Effect_Draw(effect, camera)` with flag 0x20 in effect +0xC scales the effect's
+  matrix by (range << 10) / z (`0x80087794`, range read through the drawing camera at scratchpad 0x60), so its size
+  follows the camera's range; its culls (`0x800878A0`, `0x8008896C`) read the camera argument's range, and it links
+  through the drawing camera's +0x7C. A grown range made these 2^k times larger (the far street fires, the dropship's
+  nose light).
+- camera record (`0x8009BF84` allocates 0x1BC + 8 << log2 length from the heap): +0x6C length, +0x6E its log2, +0x70
+  shift, +0x72 range (so range = length << shift), +0x74/+0x78 the two inline tables, +0x7C the build table. The live
+  cameras are a ring from `g_CameraList` (`0x800F08A0`, gp+0xC90) through each record's +0; `g_Camera` (gp+0x9E4) is
+  set only at mission load and keeps a freed record meanwhile. `Gfx_SwapAndSubmit` (`0x800A0B80`) walks the ring:
+  links the DR_ENV pair into the parity table's last slot, `DrawOTag`s it, `ClearOTagR`s (`0x8009E7A0`) the other one
+  with +0x6C and makes it +0x7C. `Camera_ClearTables` (`0x8009C7E8`, from `0x800A0EBC` for every camera around loads)
+  clears both inline tables with +0x6C. Other readers of +0x6C (`func_800910FC`, `func_8007ECCC`, `func_8007F5F4`,
+  `func_8008B8A0`, `func_8008C9C0`, `func_8008D7E8`, `func_8008E5C0`) pair it with +0x7C or the scratchpad table. The
+  front end's module submits the main camera its own way, not through `Gfx_SwapAndSubmit`.
 - depth cue: the binders call libgte `SetFogNearFar` (`0x800AF364`) with camera +0xD0, +0xD4 and H (+0xC4), which loads
   DQA/DQB unless far - near < 100 (first mission 6144, 8190, 380: DQA -16568). RTPS leaves IR0 in each transformed
   model vertex (`0x800B9AD4`) and the primitive draws fade by it with DPCL. Stretching the fade by s is DQA * s with DQB
   unchanged; DQA is 16 bits, so past about 2x in the first mission it saturates.
-- where (psx-c12): `game/render/camera_depth.{h,cpp}`: the main camera's range set again through the guest's own
-  `Camera_SetDepthRange` with n lowered until the range covers the stretched far (at most n 0, range 0x8000), and its
-  depth cue stretched by the draw distance (saturated DQA keeps full fog at the stretched far through DQB).
-  A longer table at the retail shift was rejected: the camera record holds both tables inline (`0x8009BF84`
-  allocates 0x1BC + 8 << log2 length from the heap at 0x80100F98), and the largest free heap block in play is 70 KB
-  in mission 2, less than 1000 percent needs and with nothing left for the level's own allocations.
-- gap: the range is a u16, so models and effects reach 4x the first mission's far at most (300 percent); the terrain
-  goes on to the end of the street. A coarser shift merges depths 2^k as close into one slot.
+- where (psx-c12): `game/render/camera_depth.{h,cpp}`. While a mission runs, the main camera's first bind after a
+  submit gives it a longer table at its own shift in the title data window (psxport `Core::mapTitleData`, outside the
+  2 MB the heap lives in): +0x7C that table, +0x6C the length covering the stretched range, +0x72 the stretched far,
+  both at most 16 bits. Near draws keep retail's slots, biases and rejects. Before `Gfx_SwapAndSubmit` and
+  `Camera_ClearTables` the camera gets its retail fields back, and the submit first splices the long table's packets,
+  farthest first, into the camera's own table (its 24-bit links are window offsets below 0x10000, where no packet
+  lives), so DrawOTag walks main RAM only; a draw replay splices the same way. A range-sized effect drawn by the
+  lengthened camera reads a copy of it with the retail range as the drawing camera, so it keeps its retail size. The
+  depth cue is stretched by the draw distance (saturated DQA keeps full fog at the stretched far through DQB). The
+  earlier route, the range set again through `Camera_SetDepthRange` with a coarser shift, stopped at 0x8000 and
+  coarsened every slot, bias and reject by 2^k.
+- gap: depth is 16 bits (the GTE's SZ, the camera's range), so models, effects and terrain all stop at 65535 and nothing
+  past that; draw code in the mission modules (not in this image) was not read for other range cuts.
 
 ## Presentation (main executable, image `c12`)
 
