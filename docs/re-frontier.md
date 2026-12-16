@@ -310,12 +310,31 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
   `game/render/world_mesh_pass.cpp`
 - gap: past about 300 percent the first mission's street shows no more geometry (the level ends); depth is a
   16-bit z, so very large increases saturate; the guest packet pool is fixed, so dense scenes drop the farthest
-  cells first; object and actor culling is not scaled. Its owner is `Model_Draw` (`0x800A39C8`): it links a model's
-  own table into the camera's ordering table at slot z >> scratchpad `0x1F800064` and returns without drawing when
-  that slot is not below the table length (scratchpad `0x1F800066`, camera +0x6C). In the first mission (tick 1900 of
-  psx-c12 `replays/first-mission/`) the table holds 1024 slots and the zone's visible far is 8192, so every model stops
-  at the retail far while the extended terrain goes on; a model drawn past it would also need its GTE depth cue
-  (retail fog) moved with the stretched fade tables.
+  cells first.
+- depth range (2026-12-16): every model, effect and sprite the main camera draws is cut by the camera's depth range,
+  not by the zone's far. `Camera_SetDepthRange` (`0x800A6960`, called at camera creation) sets camera +0x72 to
+  1 << (15 - n) and the table shift +0x70 to 15 - log2(length) - n, so the table spans the range (first mission: 1024
+  slots, n 2, range 8192, shift 3). The binders `Camera_DrawLists` (`0x8009C830`) and `Camera_Apply` (`0x8009CA4C`,
+  the terrain driver's bind at 0x800657C8) copy +0x70, +0x6C and the build table to scratchpad 0x64/0x66/0x68.
+  `Model_Draw` (`0x800A39C8`) links a model with its own table (instance +0x34 log2 size, +0x36 shift) into slot
+  MAC3 >> scratchpad 0x64 when that is below 0x66; otherwise, and for a model with no table, it falls back to the
+  camera table itself (0x1F800078 base, 0x80 base + camera +0x6C, 0x84 camera +0x70), and the primitive draws
+  (`func_800A8EEC` and its siblings) reject a primitive whose OTZ slot lies below 0x7C or at or past 0x80. Effects and
+  sprites (`func_80074984`, `func_80086EEC`) skip anything deeper than camera +0x72 before shifting. So far models
+  vanish at 8192 while the grown terrain continues. Near rejects and the effects' slot biases (instance +0x44, -10 in
+  `func_800996A0`) are in slots, so they follow the shift as they do for any camera the game gives a longer range.
+- depth cue: the binders call libgte `SetFogNearFar` (`0x800AF364`) with camera +0xD0, +0xD4 and H (+0xC4), which loads
+  DQA/DQB unless far - near < 100 (first mission 6144, 8190, 380: DQA -16568). RTPS leaves IR0 in each transformed
+  model vertex (`0x800B9AD4`) and the primitive draws fade by it with DPCL. Stretching the fade by s is DQA * s with DQB
+  unchanged; DQA is 16 bits, so past about 2x in the first mission it saturates.
+- where (psx-c12): `game/render/camera_depth.{h,cpp}`: the main camera's range set again through the guest's own
+  `Camera_SetDepthRange` with n lowered until the range covers the stretched far (at most n 0, range 0x8000), and its
+  depth cue stretched by the draw distance (saturated DQA keeps full fog at the stretched far through DQB).
+  A longer table at the retail shift was rejected: the camera record holds both tables inline (`0x8009BF84`
+  allocates 0x1BC + 8 << log2 length from the heap at 0x80100F98), and the largest free heap block in play is 70 KB
+  in mission 2, less than 1000 percent needs and with nothing left for the level's own allocations.
+- gap: the range is a u16, so models and effects reach 4x the first mission's far at most (300 percent); the terrain
+  goes on to the end of the street. A coarser shift merges depths 2^k as close into one slot.
 
 ## Presentation (main executable, image `c12`)
 
