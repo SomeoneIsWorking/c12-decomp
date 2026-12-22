@@ -14,8 +14,11 @@ C-12 saves to the memory card in two places, both through one card screen:
   flags (0x200 the player stands in its 200 units and can act, 4 he pressed the action button), +0xC the glow, 0..16,
   and +0x44 set for the one update between the press and the screen. The press counts once the glow is full. `0x80055C08`
   updates every trigger: it picks the nearest one in reach (gp+0x284) for bit 0x200, and sets bit 4 when the player's
-  command word (+0xB0, +0x10) has 0x200000, or when `0x800563AC` (an item used there) left bit 0x2000. Which button gives that
-  command is not known: none pressed alone while standing on the terminal did (2026-12-23).
+  command word (+0xB0, +0x10) has 0x200000, or when `0x800563AC` (an item used there) left bit 0x2000. The action button is
+  Cross: `0x80054E10`, the entry with mask 0x01000000 in the player's command table (0x800CB4F0), gives the command when
+  Cross is newly pressed near a trigger with flag 0x1000, no other command has claimed Cross, and the visor is not worn
+  (0x800F14B8 is not 2). Its excluded states (0x54000000) include crouching (0x40000000, Circle), so a crouched player
+  cannot use a terminal.
 
 There is no other save. The front end's LOAD GAME (`gt_State` 5) opens the screen in load mode (`SaveScreen_Open(1)`).
 
