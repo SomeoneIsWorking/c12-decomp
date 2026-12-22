@@ -18,5 +18,6 @@ the loader copies into the resident tables. First street mission: buffer 0x8012C
 - `Cable_Draw(cable)` (0x801493B0 there, called from 0x80148630): projects the cable's points and draws one 0x2C quad
   per piece, its half width kept across the piece and halved at the joints. A piece is dropped when both ends lie left
   of 0, right of 512, above 0 or below 240, or when it is the one flag 0x10 (+0xE) names (+0x10). Cable: +4 points
-  (SVECTOR), +0xC the last point's index, +0x1A half width, +0x1C texture (an index into the world texture table).
+  (SVECTOR), +0xC the last point's index, +0x1C its kind: +0x1A half width, +0x1C texture (an index into the
+  world texture table).
 - 0x801426xx, a line drawer of the same module, drops a piece the same way: both ends outside 0..512 by 0..240.
