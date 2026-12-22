@@ -10,7 +10,9 @@ C-12 saves to the memory card in two places, both through one card screen:
   The prompt sets `g_SavePromptActive` (gp+0x2AC) and `g_SavePromptPoint` (gp+0x2A8), then loops on `VSync(2)`:
   button 0x20 (Cross) opens the card screen (`SaveScreen_Open(0)`), 0x10 (Triangle) goes on without saving.
 - **Save terminals.** `SaveTerminal_Update` (0x8009A684, an object update reached through its class) opens the same
-  screen with the terminal's save point from its record (+0x34).
+  screen with the terminal's save point from its record (+0x34). Its state is the object's +0xBC: +0x18 the trigger's
+  flags (0x200 the player stands in its 200 units and can act, 4 he pressed the action button), +0xC the glow, 0..16,
+  and +0x44 set for the one update between the press and the screen. The press counts once the glow is full.
 
 There is no other save. The front end's LOAD GAME (`gt_State` 5) opens the screen in load mode (`SaveScreen_Open(1)`).
 
@@ -22,6 +24,13 @@ There is no other save. The front end's LOAD GAME (`gt_State` 5) opens the scree
 `SaveScreen_Update` (0x80059BD0) runs it once a frame (from `Game_FrameLoop` and the front end's run) while the
 context is set; each card call finishes through `MemCardSync` (0x800AD788) into `Card_SyncResult(func, result)`
 (0x8005AEA4), libmcrd's function numbers (3 read file, 4 write file; a non-zero result there is an error).
+
+The screen's first update sets bit 0 of 0x800F151C and 0x800F1B4C, which holds the play; `SaveScreen_Close` clears
+both. In save mode each update also puts one half-transparent 0x202020 tile over the play. Leaving with Triangle sets bit
+0x10 of gp+0xBA8; the close of a load screen that loaded nothing sets bit 8, which returns the front end to its menu.
+`SaveScreen_Draw` (0x8005B8AC) draws by the step at +0x530 with `Text_Draw` (0x80061BB4, a style {font 0x800CC4BC,
+colour, s16 x, y, shadow, camera} and a string), `Text_Width` (0x800619C8) and `Prompt_Draw` (0x80093780); the menu
+moves and accepts by `SaveScreen_Input` (0x8005C3FC).
 
 Save (step 7): `Save_Capture`, `SaveFile_CopyState(0)`, `SaveFile_BuildHeader`, the file buffer copied to the write
 buffer, then `MemCardWriteFile(port, name, write buffer, 0, 0x1980)`. `Save_BuildImage` (0x8005B134) is the same
