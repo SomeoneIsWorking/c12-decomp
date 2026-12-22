@@ -21,3 +21,12 @@ and the offsets after each address are from it.
 - 2, the title (`PRESS START BUTTON`): starts the title music; Start/Cross goes to 3; idle past the count
   0x80122A34 (900 on later visits) calls 0x8012119C.
 - 3, the menu (LOAD GAME / NEW GAME / OPTIONS).
+
+## Menus
+
+A menu is a cursor word, ten items `{text, next state, enabled}` of 12 bytes from +4 and the item count at +0x7C. Text
+is an index into the text table (pointer 0x800F1BC4). Accept clicks and takes the item's next state; Up and Down move
+the cursor over the enabled items and play `g_MenuMoveSound` (0x800D2DA4) through `Sound_Play` (0x8005F700).
+
+- Main menu, +0x3104: LOAD GAME, NEW GAME, OPTIONS, the cursor on NEW GAME.
+- OPTIONS, +0x3188, state 6: CONTROLLER, SOUND, SCREEN SETUP. An item whose next state is 6 stays in the menu.
