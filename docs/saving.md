@@ -12,7 +12,10 @@ C-12 saves to the memory card in two places, both through one card screen:
 - **Save terminals.** `SaveTerminal_Update` (0x8009A684, an object update reached through its class) opens the same
   screen with the terminal's save point from its record (+0x34). Its state is the object's +0xBC: +0x18 the trigger's
   flags (0x200 the player stands in its 200 units and can act, 4 he pressed the action button), +0xC the glow, 0..16,
-  and +0x44 set for the one update between the press and the screen. The press counts once the glow is full.
+  and +0x44 set for the one update between the press and the screen. The press counts once the glow is full. `0x80055C08`
+  updates every trigger: it picks the nearest one in reach (gp+0x284) for bit 0x200, and sets bit 4 when the player's
+  command word (+0xB0, +0x10) has 0x200000, or when `0x800563AC` (an item used there) left bit 0x2000. Which button gives that
+  command is not known: none pressed alone while standing on the terminal did (2026-12-23).
 
 There is no other save. The front end's LOAD GAME (`gt_State` 5) opens the screen in load mode (`SaveScreen_Open(1)`).
 
