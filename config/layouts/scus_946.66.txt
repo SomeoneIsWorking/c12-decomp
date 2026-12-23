@@ -18,6 +18,7 @@ struct Camera; // size:0x1BC
 Camera.flags = 0x8;
 Camera.screenWidth = 0x14;
 Camera.screenHeight = 0x16;
+Camera.clipRects = 0x18;
 Camera.drawEnvironments = 0x30;
 Camera.tableLength = 0x6C;
 Camera.tableLog2 = 0x6E;

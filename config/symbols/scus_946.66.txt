@@ -240,3 +240,16 @@ g_MenuFont = 0x800CC4BC;
 g_PromptBack = 0x800D0A6C;
 g_PromptAccept = 0x800D0A8C;
 g_MenuAcceptSound = 0x800D2DC0;
+
+// The HUD (docs/re-frontier.md present.hud)
+Hud_DrawTimer = 0x800402BC; // type:func
+Hud_DrawHealth = 0x80040088; // type:func
+Hud_DrawBattery = 0x800400CC; // type:func
+Hud_DrawWideGauge = 0x80040258; // type:func
+Hud_DrawGauge = 0x80040278; // type:func
+Hud_DrawWeapon = 0x800406BC; // type:func
+Hud_DrawLogo = 0x8003DBCC; // type:func
+Visor_DrawTargetPanel = 0x80043488; // type:func
+g_HudElements = 0x800CC6F0;
+g_HudTextCamera = 0x800F0614;
+g_HudCamera = 0x800F0618;

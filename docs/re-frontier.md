@@ -394,6 +394,23 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
 - where: psx-c12 `game/render/visor_frame.*`; psxport `record_rasterizer` (a 15-bit read of a displayed buffer)
 - notes: Visor-off (entry 1, 0x8008FAD4) draws a 0xA0A0A0 effect, not read yet.
 
+### present.hud — The HUD's elements and where they stand
+
+- status: crossed 2026-12-23
+- deps: present.draw-section
+- evidence: `Game_Draw` calls 0x8003BDFC, which walks the 16 elements of `g_HudElements` (0x800CC6F0, 0x28 bytes: flags
+  with bit 0 active, a draw function at +8, its state at +0x20) and calls each active one's draw with the element at
+  gp+0x9F0. Most link into the first slots of `g_HudCamera`'s table (gp+0xA08), in the 512-wide buffer's columns:
+  - 0 `Hud_DrawHealth` and 1 `Hud_DrawBattery` (a gauge with up to four boxes beside it), at x 24, top;
+  - 2 `Hud_DrawWideGauge`, x 188..488, and 3..7 `Hud_DrawGauge`, x 334, 378 or 394 to 488, top;
+  - 8 (0x8003E864, the gauge drawer itself), x 201..311; 9 the target brackets (0x8003D6B8), at the target;
+  - 10 `Hud_DrawWeapon`, the weapon's picture at x 24, bottom, with its ammunition; 12 the messages, x 144..428;
+  - 13 `Hud_DrawTimer`, right-aligned to x 488, and 14 `Hud_DrawLogo`, x 360, both in the main camera's table;
+  - 15 the visor's crosshair and target lines (0x8004130C), which draws `Visor_DrawTargetPanel` (0x80043488) in play:
+    its frame, x 340..487, in `g_HudCamera`'s table and its text in `g_HudTextCamera`'s (gp+0xA04). That camera's
+    drawing area and offset are the panel's inside (344, 40, 148 x 162), written to `Camera.clipRects` by buffer parity.
+- where: psx-c12 `game/render/hud_anchor.*`
+
 ## Front end and cinemas (main executable, image `c12`)
 
 ### frontend.cinema-skip — Start takes an in-game cinema's own skip
