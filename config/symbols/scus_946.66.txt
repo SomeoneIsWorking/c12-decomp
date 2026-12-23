@@ -85,7 +85,6 @@ QuadCoarseSlots = 0x800D8774;
 QuadFineSlots = 0x800D87E0;
 TriCoarseSlots = 0x800D890C;
 TriFineSlots = 0x800D8954;
-LevelTable = 0x800D1F78;
 MwdFileTable = 0x800D0030;
 Module_Relocate = 0x800615F4; // type:func
 
@@ -135,10 +134,6 @@ Visor_Draw = 0x80090214; // type:func
 g_ScreenEffectTable = 0x800DF250;
 g_VisorFrameCurve = 0x800DF364;
 g_ScreenEffect = 0x800FE900;
-g_DrawTableLength = 0x1F800066;
-g_DrawTable = 0x1F800068;
-g_PacketCursor = 0x1F80006C;
-g_PacketEnd = 0x1F800070;
 
 // Input and cinemas (docs/re-frontier.md frontend.cinema-skip)
 Pad_Scan = 0x80043DEC; // type:func
@@ -226,3 +221,22 @@ g_VisorYawRate = 0x800F150C;
 g_VisorCrosshairSpeed = 0x800F1518;
 g_PadPort = 0x800F1B54;
 g_PadSticks = 0x80102F0C;
+
+// Read by the port's saving, menus and visor
+Game_FrameLoopVSyncReturn = 0x80038104; // type:label after Game_FrameLoop's VSync(2)
+Cinema_CameraSnapReturn = 0x80047400; // type:label after Cinema_ApplyCamera's Camera_Snap
+Sound_SetParameter = 0x8006151C; // type:func (handle, value, 0 for +0x7A or 1 for +0x64 of its voice record)
+Player_UpdateHeldObject = 0x8006C674; // type:func runs the update of the object at the player's +0x54, by its kind
+g_DMACallbacks = 0x800EEE74;
+g_ModuleSlot = 0x800EFEAC;
+g_Player = 0x800F05CC;
+g_CurrentObject = 0x800F05DC;
+g_ScreenResult = 0x800F07B8;
+g_FrameCount = 0x800F08C4;
+g_BufferParity = 0x800F08C8;
+g_TextTable = 0x800F1BC4;
+g_SaveContextName = 0x800BE0CC;
+g_MenuFont = 0x800CC4BC;
+g_PromptBack = 0x800D0A6C;
+g_PromptAccept = 0x800D0A8C;
+g_MenuAcceptSound = 0x800D2DC0;

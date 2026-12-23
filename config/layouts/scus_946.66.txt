@@ -1,0 +1,97 @@
+// Structures of scus_946.66, as far as the port has read them (docs/re-frontier.md, frame-loop.md, saving.md).
+
+struct Button;
+Button.flags = 0x6;
+Button.takenBy = 0x8;
+
+struct ControlTable;
+ControlTable.visor = 0x1C;
+ControlTable.pause = 0x20;
+ControlTable.skip = 0x28;
+
+struct LevelRecord; // size:0x5C
+LevelRecord.moduleName = 0x0;
+LevelRecord.nextMission = 0x36;
+LevelRecord.savePoint = 0x3A;
+
+struct Camera; // size:0x1BC
+Camera.flags = 0x8;
+Camera.screenWidth = 0x14;
+Camera.screenHeight = 0x16;
+Camera.drawEnvironments = 0x30;
+Camera.tableLength = 0x6C;
+Camera.tableLog2 = 0x6E;
+Camera.tableShift = 0x70;
+Camera.depthRange = 0x72;
+Camera.tables = 0x74;
+Camera.buildTable = 0x7C;
+Camera.source = 0x80;
+Camera.projection = 0xC4;
+Camera.fogNear = 0xD0;
+Camera.fogFar = 0xD4;
+
+struct CameraController;
+CameraController.flags = 0x18;
+CameraController.orbitPitch = 0x20;
+CameraController.orbitYaw = 0x22;
+CameraController.manualPitch = 0x2C;
+CameraController.manualYaw = 0x2E;
+CameraController.modeRequest = 0x3A;
+CameraController.rig = 0x40;
+CameraController.target = 0x48;
+CameraController.lookAt = 0xB4;
+
+struct CameraRig;
+CameraRig.source = 0xC;
+CameraRig.position = 0x20;
+
+struct Effect;
+Effect.flags = 0xC;
+
+struct Object;
+Object.next = 0x4;
+Object.class = 0xC;
+Object.record = 0x10;
+Object.transform = 0x14;
+Object.skeleton = 0x88;
+Object.body = 0x9C;
+Object.actor = 0xB0;
+Object.state = 0xBC;
+
+struct ObjectClass;
+ObjectClass.eyeHeight = 0x44;
+ObjectClass.draw = 0x84;
+
+struct Body;
+Body.turned = 0x4;
+Body.yaw = 0x1A;
+
+struct Actor;
+Actor.flags = 0x10;
+
+struct Skeleton;
+Skeleton.jointCount = 0x1E;
+Skeleton.joints = 0x24;
+
+struct Joint; // size:0x70
+Joint.clock = 0x4;
+Joint.track = 0x8;
+
+struct Matrix; // size:0x20
+Matrix.translation = 0x14;
+
+struct SaveContext; // size:0x534
+SaveContext.flags = 0x0;
+SaveContext.fileBuffer = 0x4;
+SaveContext.writeBuffer = 0x8;
+
+struct SaveState; // size:0x170C
+SaveState.sum = 0x0;
+SaveState.mission = 0x14;
+
+struct TerminalRecord;
+TerminalRecord.savePoint = 0x34;
+
+struct TerminalState;
+TerminalState.triggerFlags = 0x18;
+TerminalState.opens = 0x44;

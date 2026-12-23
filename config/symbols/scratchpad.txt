@@ -1,0 +1,6 @@
+// The draw state Camera_DrawLists keeps in the scratchpad (docs/frame-loop.md).
+g_DrawCamera = 0x1F800060;
+g_DrawTableLength = 0x1F800066;
+g_DrawTable = 0x1F800068;
+g_PacketCursor = 0x1F80006C;
+g_PacketEnd = 0x1F800070;

@@ -1,0 +1,16 @@
+# The images and their maps, as symbol-constants reads them for the PC port.
+
+[[image]]
+file = "SCUS_946.66"
+symbols = "config/symbols/scus_946.66.txt"
+layouts = "config/layouts/scus_946.66.txt"
+sections = [
+  { name = ".text", start = 0x80010000, size = 0xACE94, execute = true },
+  { name = ".data", start = 0x800BCE94, size = 0x3396C, execute = false },
+  { name = ".bss", start = 0x800F0800, size = 0x15640, execute = false },
+]
+
+[[memory]]
+name = "scratchpad"
+symbols = "config/symbols/scratchpad.txt"
+sections = [{ name = "scratchpad", start = 0x1F800000, size = 0x400, execute = false }]

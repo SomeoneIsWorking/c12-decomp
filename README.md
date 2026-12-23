@@ -25,10 +25,10 @@ Counted by re-harness's `tools/decomp_progress.py` over the split: C is function
 <!-- progress -->
 | image | functions | C | C (bytes) | named | noted |
 |---|---:|---:|---:|---:|---:|
-| scus_946.66 | 1799 | 0.0 % | 0.0 % | 6.1 % | 9.7 % |
-| **all** | **1799** | **0.0 %** | **0.0 %** | **6.1 %** | **9.7 %** |
+| scus_946.66 | 1799 | 0.0 % | 0.0 % | 6.9 % | 10.5 % |
+| **all** | **1799** | **0.0 %** | **0.0 %** | **6.9 %** | **10.5 %** |
 
-As of 2026-12-16.
+As of 2026-12-23.
 <!-- /progress -->
 
 ## Split
