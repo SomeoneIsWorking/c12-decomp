@@ -263,3 +263,26 @@ Visor_DrawTargetPanel = 0x80043488; // type:func
 g_HudElements = 0x800CC6F0;
 g_HudTextCamera = 0x800F0614;
 g_HudCamera = 0x800F0618;
+
+// The options and the pause menu (docs/front-end.md, Options)
+Pause_Close = 0x800507F8; // type:func
+Pause_Step = 0x8005086C; // type:func
+Pause_Cursor = 0x80051A74; // type:func (cursor word, first row, last row, y of the first): the row accepted, 0 for none
+Sound_SetMono = 0x80061360; // type:func
+Sound_SetStereo = 0x80061384; // type:func
+Stream_SetVolume = 0x800584B8; // type:func (0..127)
+Fog_BuildTable = 0x800675B8; // type:func
+g_PausePanel = 0x800CF748;
+g_PauseRows = 0x800CF79C;
+g_PausePanelView = 0x800EFE5C;
+g_StreamTrackLevel = 0x800F0748;
+g_StreamFlags = 0x800F0770;
+g_PauseRowsView = 0x800F06CC;
+g_PausePage = 0x800F06D8;
+g_OptionFlags = 0x800F1564;
+g_EffectsVolumeNow = 0x800F156C;
+g_EffectsVolume = 0x800F1570;
+g_SpeechVolume = 0x800F1574;
+g_MusicVolumeNow = 0x800F1578;
+g_MusicVolume = 0x800F157C;
+g_StreamOutput = 0x800F1580;
