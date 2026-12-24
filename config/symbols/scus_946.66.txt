@@ -58,6 +58,10 @@ Model_DrawParts = 0x800B9468; // type:func
 g_BoundsTypes = 0x801030F0;
 g_Camera = 0x800F05F4;
 g_WorldLevel = 0x800F06B8;
+// The textures of the world and the 2D sprites: a pointer to an array of pointers to records, by number, placed in
+// VRAM as a level loads. {s16 flags, u8 width, u8 height, u8 u, u8 v, u16 clut, u8 u1, u8 v1, u16 tpage, u8 u2, u8 v2,
+// u8 u3, u8 v3}. "<@n>" in a string draws a pad button, by a table of nine numbers: Cross, Triangle, Circle, Square
+// 0x5A to 0x5D, L1, L2, R1, R2 0x62 to 0x65, the pad 0x6B. 0x5E to 0x61 are the first four again, larger.
 g_WorldAttributeTable = 0x800F08E0;
 g_GroundBand = 0x800F0828;
 g_GroundPlaneLow = 0x800F0830;
@@ -248,6 +252,12 @@ Hud_DrawBattery = 0x800400CC; // type:func
 Hud_DrawWideGauge = 0x80040258; // type:func
 Hud_DrawGauge = 0x80040278; // type:func
 Hud_DrawWeapon = 0x800406BC; // type:func
+// The weapon in hand, 0..5, or 6 for a fixed gun; bit n of g_WeaponsHeld is set while weapon n is carried. Weapon_Next
+// takes the next carried one, on the weapon button; Weapon_Select (a0) puts one in hand unless a throw is under way.
+g_CurrentWeapon = 0x800F38DC;
+g_WeaponsHeld = 0x800CCC80;
+Weapon_Next = 0x800410DC; // type:func
+Weapon_Select = 0x8005386C; // type:func
 Hud_DrawLogo = 0x8003DBCC; // type:func
 Visor_DrawTargetPanel = 0x80043488; // type:func
 g_HudElements = 0x800CC6F0;
