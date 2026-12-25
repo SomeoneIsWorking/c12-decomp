@@ -449,7 +449,7 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
 
 - status: read 2026-12-25; driven by psx-c12 `game/debug/mission_warp.*`
 - deps: runtime.gameplay
-- evidence: `g_World` (0x800F06BC): the section count at *(+4) + 0x10, the places of each section at *(+0x14) + 8. `Section_Leave`
+- evidence: `g_World` (0x800F06BC): the section count, negated, at *(+4) + 0x10, the places of each section at *(+0x14) + 8. `Section_Leave`
   (0x8005DBAC) puts the player's record at the place in his actor's +0xF0, takes the section from bits 11-15 of its id and makes leave
   request 4. The place an exit leads to has its target as id in another section (0x8007DB28, mode 4).
 

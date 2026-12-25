@@ -264,6 +264,10 @@ g_CurrentWeapon = 0x800F38DC;
 g_WeaponsHeld = 0x800CCC80;
 Weapon_Next = 0x800410DC; // type:func
 Weapon_Select = 0x8005386C; // type:func
+// Weapon_Give (weapon, put it in hand): carries it, with its pickup's ammunition.
+Weapon_Give = 0x800539E0; // type:func
+// Player_Die (object, cause): 0 a hit, 2 a fall.
+Player_Die = 0x80032B2C; // type:func
 Hud_DrawLogo = 0x8003DBCC; // type:func
 Visor_DrawTargetPanel = 0x80043488; // type:func
 g_HudElements = 0x800CC6F0;
