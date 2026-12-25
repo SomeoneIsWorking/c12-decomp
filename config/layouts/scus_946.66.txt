@@ -42,7 +42,13 @@ CameraController.rig = 0x40;
 CameraController.target = 0x48;
 CameraController.lookAt = 0xB4;
 
+struct BoundsBox;
+BoundsBox.extents = 0x6;
+BoundsBox.centre = 0x10;
+BoundsBox.matrix = 0x18;
+
 struct CameraRig;
+CameraRig.controller = 0x4;
 CameraRig.source = 0xC;
 CameraRig.position = 0x20;
 
@@ -69,6 +75,17 @@ Body.yaw = 0x1A;
 
 struct Actor;
 Actor.flags = 0x10;
+Actor.exit = 0xF0;
+
+struct World;
+World.sections = 0x4;
+World.places = 0x14;
+
+struct Place; // size:0x3C
+Place.id = 0x24;
+Place.flags = 0x30;
+Place.target = 0x32;
+Place.effects = 0x37;
 
 struct Skeleton;
 Skeleton.jointCount = 0x1E;

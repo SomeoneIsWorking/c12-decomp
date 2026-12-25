@@ -27,6 +27,7 @@ Mission_Unload = 0x80037EF8; // type:func
 Section_Start = 0x8003798C; // type:func
 Section_End = 0x80037BFC; // type:func
 Section_Load = 0x8005D97C; // type:func
+Section_Leave = 0x8005DBAC; // type:func
 Mission_Advance = 0x800857A4; // type:func
 StreamQueue_Pump = 0x800573E4; // type:func
 StreamQueue_Drain = 0x800582CC; // type:func
@@ -54,10 +55,15 @@ World_CollectVisibleCells = 0x800684C0; // type:func
 World_RasterizeFootprintEdge = 0x80069500; // type:func
 Bounds_BoxScreenTest = 0x800A9E78; // type:func
 Bounds_SphereScreenTest = 0x800AA130; // type:func
+Bounds_BoxRay = 0x800BA974; // type:func
+Bounds_SphereRay = 0x800BAEBC; // type:func
+Obj_RayHits = 0x800267C8; // type:func
+Floor_Find = 0x800399CC; // type:func
 Model_DrawParts = 0x800B9468; // type:func
 g_BoundsTypes = 0x801030F0;
 g_Camera = 0x800F05F4;
 g_WorldLevel = 0x800F06B8;
+g_World = 0x800F06BC;
 // The textures of the world and the 2D sprites: a pointer to an array of pointers to records, by number, placed in
 // VRAM as a level loads. {s16 flags, u8 width, u8 height, u8 u, u8 v, u16 clut, u8 u1, u8 v1, u16 tpage, u8 u2, u8 v2,
 // u8 u3, u8 v3}. "<@n>" in a string draws a pad button, by a table of nine numbers: Cross, Triangle, Circle, Square

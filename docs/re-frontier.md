@@ -436,6 +436,23 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
 - notes: the cinema's script callbacks run inside `Cinema_Update` and may read the skip action too; under the port's
   Start binding they see Start.
 
+### collision.floor-probe — the floor under a point
+
+- status: read 2026-12-25; driven by psx-c12 `game/collision/floor_probe.*`
+- deps: runtime.gameplay
+- evidence: `Floor_Find` (0x800399CC: point, with objects, asker) collects the floors under a point: the terrain's, and with
+  `Obj_RayHits` (0x800267C8) those of the objects' boxes, by a vertical ray from 6000 units above the point to 6000 below and one back.
+  `Bounds_BoxRay` (0x800BA974, slot +8 of `g_BoundsTypes`; box, matrix, end, start, hit, normal, flags) solves the hit as a fraction in
+  4096ths of the ray, so an object's floor answers in steps of 2.93 units counted from the asker's height.
+
+### scene.sections — a mission's sections and exits
+
+- status: read 2026-12-25; driven by psx-c12 `game/debug/mission_warp.*`
+- deps: runtime.gameplay
+- evidence: `g_World` (0x800F06BC): the section count at *(+4) + 0x10, the places of each section at *(+0x14) + 8. `Section_Leave`
+  (0x8005DBAC) puts the player's record at the place in his actor's +0xF0, takes the section from bits 11-15 of its id and makes leave
+  request 4. The place an exit leads to has its target as id in another section (0x8007DB28, mode 4).
+
 ### camera.manual-input — the follow camera's own manual orbit
 
 - status: read 2026-12-09, pad mode and modes 2026-12-15; driven by psx-c12 `game/camera/stick_camera.*`
