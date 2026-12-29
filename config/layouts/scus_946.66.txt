@@ -152,3 +152,6 @@ TerminalRecord.savePoint = 0x34;
 struct TerminalState;
 TerminalState.triggerFlags = 0x18;
 TerminalState.opens = 0x44;
+
+struct WeaponState;
+WeaponState.muzzle = 0x0; // SVECTOR in the weapon object's own axes
