@@ -46,6 +46,7 @@ Output goes to `asm/` and `build/`, both gitignored. splat is pinned in `pyproje
 | `config/scus_946.66.yaml` | the splat config |
 | `config/symbols/scus_946.66.txt` | the symbol map, splat `symbol_addrs` format |
 | `docs/overlays.md` | the code images and their load addresses |
+| `docs/player-and-weapons.md` | movement, targets and shots, in the order of a tick |
 | `docs/re-frontier.md` | the ordered RE evidence chain |
 | `docs/prior-art.md` | other C-12 work, licences and what we take |
 

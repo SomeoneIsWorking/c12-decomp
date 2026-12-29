@@ -40,6 +40,7 @@ CameraController.manualYaw = 0x2E;
 CameraController.modeRequest = 0x3A;
 CameraController.rig = 0x40;
 CameraController.target = 0x48;
+CameraController.position = 0xA4;
 CameraController.lookAt = 0xB4;
 
 struct BoundsBox;
@@ -51,6 +52,7 @@ struct CameraRig;
 CameraRig.controller = 0x4;
 CameraRig.source = 0xC;
 CameraRig.position = 0x20;
+CameraRig.yaw = 0x2E;
 
 struct Effect;
 Effect.flags = 0xC;
@@ -60,6 +62,12 @@ Object.next = 0x4;
 Object.class = 0xC;
 Object.record = 0x10;
 Object.transform = 0x14;
+Object.targetKind = 0x36;
+Object.targetSide = 0x37;
+Object.centre = 0x44;
+Object.held = 0x54;
+Object.health = 0x72;
+Object.blendAnimation = 0x79;
 Object.skeleton = 0x88;
 Object.body = 0x9C;
 Object.actor = 0xB0;
@@ -72,10 +80,35 @@ ObjectClass.draw = 0x84;
 struct Body;
 Body.turned = 0x4;
 Body.yaw = 0x1A;
+Body.speed = 0x88;
 
 struct Actor;
+Actor.actions = 0x8;
 Actor.flags = 0x10;
+Actor.moveYaw = 0x50;
+Actor.moveSpeed = 0x54;
 Actor.exit = 0xF0;
+
+struct PlayerState;
+PlayerState.targeting = 0x108;
+
+struct Targeting;
+Targeting.flags = 0x0;
+Targeting.marker = 0x8;
+Targeting.target = 0x14;
+Targeting.locked = 0x18;
+Targeting.active = 0x20;
+Targeting.hasTarget = 0x24;
+Targeting.targetId = 0x28;
+Targeting.markerTicks = 0x2E;
+Targeting.healthTicks = 0x32;
+Targeting.aimPoint = 0x34;
+Targeting.shownHealth = 0x44;
+
+struct TraceHit; // size:0x30
+TraceHit.point = 0x0;
+TraceHit.normal = 0x10;
+TraceHit.object = 0x28;
 
 struct World;
 World.sections = 0x4;
@@ -88,6 +121,7 @@ Place.target = 0x32;
 Place.effects = 0x37;
 
 struct Skeleton;
+Skeleton.flags = 0xC;
 Skeleton.jointCount = 0x1E;
 Skeleton.joints = 0x24;
 
