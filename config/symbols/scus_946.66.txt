@@ -236,6 +236,7 @@ g_PadSticks = 0x80102F0C;
 Game_FrameLoopVSyncReturn = 0x80038104; // type:label after Game_FrameLoop's VSync(2)
 Cinema_CameraSnapReturn = 0x80047400; // type:label after Cinema_ApplyCamera's Camera_Snap
 Sound_SetParameter = 0x8006151C; // type:func (handle, value, 0 for +0x7A or 1 for +0x64 of its voice record)
+Sound_SetPitch = 0x800610B4; // type:func (handle, , pitch) writes the voice's pitch register at once; drawing objects call it
 Player_UpdateHeldObject = 0x8006C674; // type:func runs the update of the object at the player's +0x54, by its kind
 g_DMACallbacks = 0x800EEE74;
 g_ModuleSlot = 0x800EFEAC;
