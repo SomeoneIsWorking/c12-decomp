@@ -175,5 +175,13 @@ GunSeatState.gun = 0x0; // its object's id
 GunSeatState.flags = 0x8; // bit 3 while the gun is his
 GunSeatState.takenAt = 0x14; // the player's place then
 
+struct WeaponRecord; // 0x34 each, by weapon number
+WeaponRecord.item = 0x6; // s16
+WeaponRecord.actions = 0x10; // 32 bytes each: button bits, flags, bits that must and must not be up, the check, its scripts
+
+struct InventoryItem; // 4 bytes
+InventoryItem.count = 0x0; // u16
+InventoryItem.charge = 0x2; // u16, 0x1000 when the second attack is his
+
 struct WeaponState;
 WeaponState.muzzle = 0x0; // SVECTOR in the weapon object's own axes

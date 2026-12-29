@@ -52,6 +52,9 @@ bit 1. Triangle (control +0x2C), or his moving 40 units away, ends it.
 
 ## Shots
 
+A weapon's second attack works only when its charge is full: `InventoryItem.charge` of the weapon's item at 0x1000. Each weapon's
+actions are a table (`WeaponRecord.actions`); the check of the attacks is 0x8005476C.
+
 A shot sets actor +0x18C to 0x5A; the gun stays raised until that has counted down.
 
 `Weapon_Place` puts the weapon object in the hand, or in the visor aims it at the point under the crosshair with

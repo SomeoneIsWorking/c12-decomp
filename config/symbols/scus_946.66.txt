@@ -269,6 +269,10 @@ Hud_DrawWeapon = 0x800406BC; // type:func
 // takes the next carried one, on the weapon button; Weapon_Select (a0) puts one in hand unless a throw is under way.
 g_CurrentWeapon = 0x800F38DC;
 g_WeaponsHeld = 0x800CCC80;
+// A weapon's record is WeaponRecord; its item's entry (InventoryItem) says whether it is carried and how far its second
+// attack is charged.
+g_WeaponRecords = 0x800D8A40;
+g_InventoryItems = 0x800F38F8;
 Weapon_Next = 0x800410DC; // type:func
 Weapon_Select = 0x8005386C; // type:func
 // Weapon_Give (weapon, put it in hand): carries it, with its pickup's ammunition.
@@ -328,8 +332,8 @@ Targeting_Target = 0x8006C3C4; // type:func the object a shot goes at, 0 for non
 Crosshair_Draw = 0x80062CB4; // type:func (s16 x and y, size, colour index, brightness 4.12)
 Weapon_Place = 0x8006BE80; // type:func (offset from the hand) puts the current weapon object in the hand or the visor's view
 Weapon_FireBeam = 0x80072370; // type:func weapon 0
-Weapon_FireRocket = 0x8007BBAC; // type:func weapon 5
-Weapon_FireSalvo = 0x8007BFF0; // type:func weapon 5, second attack: five that steer
+Weapon_FireRocket = 0x8007BBAC; // type:func weapon 2
+Weapon_FireSalvo = 0x8007BFF0; // type:func weapon 2, second attack: five that steer
 Weapon_FireRocketTargetReturn = 0x8007BDAC; // type:label after Weapon_FireRocket's Targeting_Target
 Object_Trace = 0x800BB37C; // type:func (from, to, flags, reject, require, ignored object, hit)
 Matrix_LookAt = 0x800A320C; // type:func (matrix, s32 target, s32 up)
