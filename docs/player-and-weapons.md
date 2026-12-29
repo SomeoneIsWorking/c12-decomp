@@ -32,8 +32,10 @@ front, 0x40 kept. `Targeting_Draw` marks the target and shows its health. An obj
 
 ## Shots
 
+A shot sets actor +0x18C to 0x5A; the gun stays raised until that has counted down.
+
 `Weapon_Place` puts the weapon object in the hand, or in the visor aims it at the point under the crosshair with
-`Matrix_LookAt`. Without a target every weapon fires along that object's matrix, except weapon 0 (`Weapon_FireBeam`), which
-fires along the player's body outside the visor. With one, the beam and the hit-scan weapons go to its centre, a grenade is
+`Matrix_LookAt`. Without a target every weapon fires along that object's matrix, except weapon 0, the blade, whose
+wave (`Weapon_FireBeam`) goes along the player's body outside the visor. With one, the wave and the hit-scan weapons go to its centre, a grenade is
 thrown at it, and a rocket (`Weapon_FireRocket`) homes in on it. Shots trace with `World_Trace(from, to, 0, 0x4000400, 0,
 player, hit)` and `Object_Trace(from, to, 0x548, 0, 0, player, hit)`; the camera with reject 0x40000020 and objects.

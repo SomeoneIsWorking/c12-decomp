@@ -5,6 +5,8 @@ Button.flags = 0x6;
 Button.takenBy = 0x8;
 
 struct ControlTable;
+ControlTable.fire = 0x0;
+ControlTable.lockOn = 0x14;
 ControlTable.visor = 0x1C;
 ControlTable.pause = 0x20;
 ControlTable.skip = 0x28;
@@ -88,6 +90,7 @@ Actor.flags = 0x10;
 Actor.moveYaw = 0x50;
 Actor.moveSpeed = 0x54;
 Actor.exit = 0xF0;
+Actor.aimTicks = 0x18C;
 
 struct PlayerState;
 PlayerState.targeting = 0x108;
