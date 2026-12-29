@@ -58,8 +58,18 @@ CameraRig.source = 0xC;
 CameraRig.position = 0x20;
 CameraRig.yaw = 0x2E;
 
+struct HudElement; // size:0x28
+HudElement.flags = 0x0;
+HudElement.draw = 0x8;
+
+struct Cinema;
+Cinema.flags = 0x54;
+Cinema.ticks = 0x60;
+Cinema.keepsStream = 0x3B0;
+
 struct Effect;
 Effect.flags = 0xC;
+Effect.matrix = 0x20;
 
 struct Object;
 Object.next = 0x4;
@@ -83,7 +93,9 @@ ObjectClass.draw = 0x84;
 
 struct Body;
 Body.turned = 0x4;
+Body.exact = 0x8;
 Body.yaw = 0x1A;
+Body.position = 0x20;
 Body.speed = 0x88;
 
 struct Actor;
@@ -96,6 +108,7 @@ Actor.aimTicks = 0x18C;
 
 struct PlayerState;
 PlayerState.targeting = 0x108;
+PlayerState.sightSpot = 0x6A8;
 
 struct Targeting;
 Targeting.flags = 0x0;
@@ -109,6 +122,7 @@ Targeting.markerTicks = 0x2E;
 Targeting.healthTicks = 0x32;
 Targeting.aimPoint = 0x34;
 Targeting.shownHealth = 0x44;
+Targeting.inViewCount = 0x48; // of the records at +0x370
 
 struct TraceHit; // size:0x30
 TraceHit.point = 0x0;
@@ -152,6 +166,14 @@ TerminalRecord.savePoint = 0x34;
 struct TerminalState;
 TerminalState.triggerFlags = 0x18;
 TerminalState.opens = 0x44;
+
+struct ObjectRecord;
+ObjectRecord.kind = 0x32;
+
+struct GunSeatState; // of an object of kind 0x14, updated by the mission's module
+GunSeatState.gun = 0x0; // its object's id
+GunSeatState.flags = 0x8; // bit 3 while the gun is his
+GunSeatState.takenAt = 0x14; // the player's place then
 
 struct WeaponState;
 WeaponState.muzzle = 0x0; // SVECTOR in the weapon object's own axes

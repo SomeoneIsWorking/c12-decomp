@@ -27,11 +27,28 @@ or `Player_Move` (0x8002221C), whose second argument is 1 while R1 (`ControlTabl
 - Actions of the tick (actor +8): 0x10 run, 0x20 walk, 8 backwards, 0x40 turn, 0x2000 and 0x4000 the attacks;
   `Player_SelectAnimation` picks from them, at a rate that follows the body speed. The aim pose is up while `Targeting.active`.
 
+- He can push (`Player_FindPush`) and climb (`Player_FindClimb`: polygons with attribute 0x8000000) only while `Targeting.active` is
+  clear. He pushes or pulls by the stick against his own heading. Climbing starts at an edge or ladder ahead of him that his
+  running direction is within 0x200 of.
+- `Player_SelectAnimation` lists the tick's animations, 16 bytes each (id, speed at +4). What the arms do with a gun is one of them, from
+  a table per weapon at 0x800D03FC: raised 0x3D standing and 0x3C running, 0x38 and 0x37 of them while `Targeting.active`; an attack is
+  0x46 with a target and 0x41 without one standing, 0x45 running; 0x4E, 0x49 and 0x4D for the second one. Only 0x46 and 0x4E hold the
+  gun up.
+- `Player_UpdateSight` sends the light of his implant to the aim point while the targeting has one and is active or he has just fired. The spot
+  where it ends is the effect at `PlayerState.sightSpot`; bit 0 of `Effect.flags` hides it.
+
 ## Targets
 
 `Targeting` (player state +0x108) is rebuilt by `Targeting_Update` once a tick: flags 1 aim point set, 2 strafing, 4 target in
 front, 0x40 kept. `Targeting_Draw` marks the target and shows its health. An object can be a target when +0x36 has bit 2 and
 +0x37 is not negative. `Targeting_Target` (0x8006C3C4) gives the weapons the locked or found target, and none in the visor.
+
+## Mounted guns
+
+The gun's seat is an object of kind 0x14 (record +0x32) run by the mission's module (mission 5: 0x8013C940). When he uses it (bit 2 in its
+state's +0x2C, which the use check sets) and no visor is up it keeps the player's place, stops him, sets state +8 bit 3 and calls `Visor_SetMode(2, gun)`, the gun being the
+object its state's first word names, or the first one of kind 0x11. State +8 bits 0 to 3 keep him off it; a mission's script clears
+bit 1. Triangle (control +0x2C), or his moving 40 units away, ends it.
 
 ## Shots
 
@@ -41,5 +58,7 @@ A shot sets actor +0x18C to 0x5A; the gun stays raised until that has counted do
 `Matrix_LookAt`. The weapon object's state (+0xBC) starts with the muzzle, an SVECTOR in its own axes, where shots and the laser
 leave; the visor aims the muzzle's line, not the hand's. Without a target every weapon fires along that object's matrix, except weapon 0, the blade, whose
 wave (`Weapon_FireBeam`) goes along the player's body outside the visor. With one, the wave and the hit-scan weapons go to its centre, a grenade is
-thrown at it, and a rocket (`Weapon_FireRocket`) homes in on it. Shots trace with `World_Trace(from, to, 0, 0x4000400, 0,
+thrown at it, and a rocket (`Weapon_FireRocket`) is turned to it. The missile's record (0x800D9D4C; speed +0x18, turn per tick +0x1A)
+gives a rocket no turn, so it flies straight; the five of the second attack (`Weapon_FireSalvo`, 0x800D9D70) turn 66 a tick after
+`Targeting.locked`, or else after the targets in view (`Targeting.inViewCount`), one each. Shots trace with `World_Trace(from, to, 0, 0x4000400, 0,
 player, hit)` and `Object_Trace(from, to, 0x548, 0, 0, player, hit)`; the camera with reject 0x40000020 and objects.

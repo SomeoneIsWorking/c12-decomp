@@ -392,7 +392,9 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
   - a subtractive 512 x 176 TILE (0x62) of `g_ScreenEffect`+0x10 (0x080808) over rows 32..207;
   - two black 512 x 32 TILEs (0x60) at rows 0 and 208.
 - where: psx-c12 `game/render/visor_frame.*`; psxport `record_rasterizer` (a 15-bit read of a displayed buffer)
-- notes: Visor-off (entry 1, 0x8008FAD4) draws a 0xA0A0A0 effect, not read yet.
+- evidence: Entry 1 is a mounted gun's (`g_VisorMode` 2): `MountedGun_DrawFrame` (0x8008FAD4) links 192 rows (24..215) of the same
+  LINE_G2 pairs from x 0 and 512, and between them on its first 12 and last 11 rows a pair from x 256 outwards, 430 lines end to end from the
+  cursor when 0x1E00 bytes fit; then the tint over those rows and black 512 x 24 TILEs at rows 0 and 216.
 
 ### present.hud — The HUD's elements and where they stand
 
@@ -409,6 +411,9 @@ lines are psx-c12's (`game/...`) or psxport's (`runtime/...`); the port consumes
   - 15 the visor's crosshair and target lines (0x8004130C), which draws `Visor_DrawTargetPanel` (0x80043488) in play:
     its frame, x 340..487, in `g_HudCamera`'s table and its text in `g_HudTextCamera`'s (gp+0xA04). That camera's
     drawing area and offset are the panel's inside (344, 40, 148 x 162), written to `Camera.clipRects` by buffer parity.
+    `Visor_SetMode` opens it (`HudElement_Open`, and bit 0 of the text camera's flags cleared). With `g_VisorMode` 1 it picks what lies along
+    `g_VisorDirection` from the main camera (`Target_Pick`, 8192 long) into `g_VisorTarget`, and holds it for some ticks; with 2 it
+    draws the gun's sight (0x80041FE0) and nothing else.
 - where: psx-c12 `game/render/hud_anchor.*`
 
 ## Front end and cinemas (main executable, image `c12`)
