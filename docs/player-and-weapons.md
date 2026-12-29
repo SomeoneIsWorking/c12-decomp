@@ -19,6 +19,8 @@ or `Player_Move` (0x8002221C), whose second argument is 1 while R1 (`ControlTabl
 - `Player_Strafe` (0x80021FE0) turns the legs the way he moves, or against it when he moves away from the aim point, and sets
   Targeting flag 2, so `Player_AimSpine` (0x8001DF68) twists the torso all the way to the aim point. There is no side step
   animation. Its body speed is 0xC00; `g_PlayerRunSpeeds` (pairs of stick and speed) gives a run, up to 0x2904.
+- `g_PlayerYaw` is the body yaw a tick starts from; `Player_Strafe` turns the legs by up to 0x400 at once, and stands still while
+  it turns them further.
 - Actions of the tick (actor +8): 0x10 run, 0x20 walk, 8 backwards, 0x40 turn, 0x2000 and 0x4000 the attacks;
   `Player_SelectAnimation` picks from them, at a rate that follows the body speed. The aim pose is up while `Targeting.active`.
 

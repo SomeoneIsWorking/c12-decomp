@@ -325,3 +325,4 @@ Hud_Draw = 0x8003BDFC; // type:func
 g_PlayerRunSpeeds = 0x800CB730;
 g_PlayerMoveBits = 0x800F0708;
 g_MoveYaw = 0x800F1B58;
+g_PlayerYaw = 0x800F0718;
