@@ -41,7 +41,9 @@ CameraController.manualPitch = 0x2C;
 CameraController.manualYaw = 0x2E;
 CameraController.modeRequest = 0x3A;
 CameraController.rig = 0x40;
+CameraController.follows = 0x44;
 CameraController.target = 0x48;
+CameraController.attributes = 0x64;
 CameraController.position = 0xA4;
 CameraController.lookAt = 0xB4;
 

@@ -8,6 +8,9 @@ Read in Ghidra from `SCUS_946.66`; gp = 0x800EFC10, 4096 angle steps a turn, +y 
 clear). `Camera_Update` then runs **before** the objects, `Camera_Shake` adds to the rig after it, the objects' updates move
 the player and place his weapon, `View_CollectCells` reads the camera, and `Game_Draw` applies the objects' physics.
 
+The player's camera has the place of the MATRIX it follows at controller +0x44 (the player's own, object +0x14). In many play areas
+its attributes (+0x64) hold 0x20 or 0x4000: a zone's own angles, where `Camera_ManualInput` is not run and the stick does nothing.
+
 ## Movement
 
 `Player_Control` (0x80053BDC) runs `Player_Update` (0x8002135C) while play has the player: `g_GameMode` 0, actor +4 bit 2 and
