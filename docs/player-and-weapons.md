@@ -50,6 +50,9 @@ state's +0x2C, which the use check sets) and no visor is up it keeps the player'
 object its state's first word names, or the first one of kind 0x11. State +8 bits 0 to 3 keep him off it; a mission's script clears
 bit 1. Triangle (control +0x2C), or his moving 40 units away, ends it.
 
+`VisorAim_Update` turns the gun with the visor's crosshair, at most 56 pixels aside and 10 up or down, holds `g_VisorYaw` and
+`g_VisorPitch` to the limits in the gun's state (`MountedGunState`), stores them there and speeds up its motor while they change.
+
 ## Shots
 
 A weapon's second attack works only when its charge is full: `InventoryItem.charge` of the weapon's item at 0x1000. Each weapon's

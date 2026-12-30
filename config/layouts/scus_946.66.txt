@@ -175,6 +175,17 @@ GunSeatState.gun = 0x0; // its object's id
 GunSeatState.flags = 0x8; // bit 3 while the gun is his
 GunSeatState.takenAt = 0x14; // the player's place then
 
+struct MountedGunState; // of an object of kind 0x11; angles are s16, 4096 a turn
+MountedGunState.yawLeast = 0xA;
+MountedGunState.yawMost = 0xC;
+MountedGunState.pitchMost = 0xE;
+MountedGunState.pitchLeast = 0x10;
+MountedGunState.pitch = 0x12;
+MountedGunState.yaw = 0x14;
+MountedGunState.zoom = 0x44; // 0x1000 none, 0x550 the closest
+MountedGunState.motor = 0x58; // u32, 0x1A00 at rest to 0x1D00 while it turns
+MountedGunState.motorStep = 0x5C; // grows by 8 for each tick of turning, by 16 while it zooms
+
 struct WeaponRecord; // 0x34 each, by weapon number
 WeaponRecord.item = 0x6; // s16
 WeaponRecord.actions = 0x10; // 32 bytes each: button bits, flags, bits that must and must not be up, the check, its scripts
